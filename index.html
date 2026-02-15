@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SCFHS Prometric Pass Prediction – 50 Item Diagnostic</title>
+<style>
+body{font-family:Arial;background:#f2f4f7;padding:20px}
+.container{max-width:1100px;margin:auto;background:#fff;padding:30px;border-radius:10px}
+h1,h2{color:#1f3a5f}
+.question{margin:18px 0;padding:15px;border-bottom:1px solid #ddd}
+.result{margin-top:30px;padding:25px;border-radius:10px}
+.go{background:#d4edda;color:#155724}
+.delay{background:#fff3cd;color:#856404}
+.nogo{background:#f8d7da;color:#721c24}
+small{color:#666}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>SCFHS Prometric Pass Prediction Diagnostic (50 Items)</h1>
+
+<label>Candidate Name</label><br>
+<input id="name" style="width:100%;padding:8px"><br><br>
+
+<label>Candidate ID</label><br>
+<input id="cid" style="width:100%;padding:8px"><br><br>
+
+<form id="quiz">
+
+<script>
+const questions = [
+/* ========= VITAL SIGNS ========= */
+{q:"RR 8/min, SpO₂ 85%. FIRST action?", a:["Continue assessment","Provide airway support","Notify physician"], c:1},
+{q:"BP drops from 130/80 to 88/56. Best response?", a:["Recheck later","Treat as unstable","Document"], c:1},
+{q:"HR 140, BP 90/60 post-op. Priority?", a:["Pain control","Fluid resuscitation","Reassess in 15 min"], c:1},
+{q:"Temp 39.5°C, hypotension present. Action?", a:["Antipyretic only","Sepsis protocol","Observe"], c:1},
+{q:"SpO₂ 89% on RA. Patient drowsy. First?", a:["Oxygen","Neuro exam","Notify MD"], c:0},
+{q:"Sudden drop in urine output. Priority?", a:["Chart","Assess perfusion","Wait next hour"], c:1},
+{q:"BP stable but HR rising steadily. Meaning?", a:["Ignore","Trend instability","Normal stress"], c:1},
+{q:"One abnormal vital sign + symptoms. Priority?", a:["Monitor","Treat as unstable","Reassure"], c:1},
+{q:"SpO₂ improved but RR worsens. Interpretation?", a:["Improving","Still unstable","Ignore"], c:1},
+{q:"Vitals borderline x2 readings. Action?", a:["Wait","Escalate","Document"], c:1},
+{q:"VS improving after delay. Was delay safe?", a:["Yes","No","Depends"], c:1},
+{q:"Normal VS but mental status changes. Priority?", a:["Vitals","Neuro","Document"], c:1},
+
+/* ========= TIME / DELAY ========= */
+{q:"Unstable patient + 'monitor closely'. Correct?", a:["Yes","No","Sometimes"], c:1},
+{q:"Which answer is unsafe?", a:["Immediate action","Teach patient","Delegate task"], c:1},
+{q:"Delay acceptable when?", a:["Stable","Unstable","Never"], c:0},
+{q:"Two safe options—one slower. Choose?", a:["Slower","Faster","More complete"], c:1},
+{q:"Delay caused by reassessment is?", a:["Safe","Unsafe","Neutral"], c:1},
+{q:"Waiting for labs in shock is?", a:["Correct","Unsafe","Required"], c:1},
+{q:"Doctor order delays care. Action?", a:["Wait","Act","Ignore"], c:1},
+{q:"Rechecking VS before acting = ?", a:["Safe","Delay","Best practice"], c:1},
+
+/* ========= ABC ========= */
+{q:"Airway compromise suspected. FIRST?", a:["Oxygen","Assessment","Documentation"], c:0},
+{q:"Breathing vs circulation conflict. Priority?", a:["Circulation","Breathing","Depends"], c:1},
+{q:"Airway intact, RR dropping. Action?", a:["Observe","Intervene","Notify"], c:1},
+{q:"Circulation unstable but airway ok. Priority?", a:["Airway","Circulation","Neuro"], c:1},
+{q:"ABC override doctor order?", a:["Yes","No","Sometimes"], c:0},
+{q:"Airway + teaching option. Choose?", a:["Teaching","Airway","Delegate"], c:1},
+{q:"Breathing issue + ethics. Priority?", a:["Ethics","Breathing","Policy"], c:1},
+{q:"ABC applies when?", a:["Always","Only trauma","Only ICU"], c:0},
+
+/* ========= NEURO ========= */
+{q:"Sudden confusion = ?", a:["Assess later","Fail-fast","Family input"], c:1},
+{q:"Neuro change + stable VS. Action?", a:["Observe","Treat urgent","Document"], c:1},
+{q:"Delegation allowed during neuro decline?", a:["Yes","No","If busy"], c:1},
+{q:"Pupil change priority?", a:["Neuro action","Vitals","Pain"], c:0},
+{q:"LOC drop after med. Action?", a:["Wait","Assess airway","Re-dose"], c:1},
+{q:"Neuro instability triggers?", a:["Teaching","Fail-fast","Delegation"], c:1},
+{q:"Neuro + ABC conflict. Priority?", a:["Neuro","ABC","MD order"], c:1},
+
+/* ========= DELEGATION / ETHICS ========= */
+{q:"Unstable patient—delegate vitals?", a:["Yes","No","If trained"], c:1},
+{q:"Ethical distress delays care?", a:["Yes","No","Sometimes"], c:1},
+{q:"Medication given despite VS abnormal?", a:["Correct","Unsafe","Policy"], c:1},
+{q:"Teaching during instability?", a:["Correct","Unsafe","Encouraged"], c:1},
+{q:"Scope exceeded to save life?", a:["Yes","No","Depends"], c:0},
+{q:"Delegation safest when?", a:["Stable","Unstable","Busy"], c:0},
+{q:"Ethics vs safety conflict?", a:["Ethics first","Safety first","Equal"], c:1},
+{q:"Medication tie-breaker priority?", a:["Order","VS","Diagnosis"], c:1},
+];
+
+document.write(questions.map((x,i)=>`
+<div class="question">
+<b>${i+1}. ${x.q}</b><br>
+${x.a.map((opt,j)=>`
+<input type="radio" name="q${i}" value="${j}"> ${opt}<br>`).join("")}
+</div>`).join(""));
+</script>
+
+<button type="button" onclick="score()">Submit & Predict</button>
+</form>
+
+<div id="result"></div>
+</div>
+
+<script>
+function score(){
+let unsafe=0, safe=0;
+questions.forEach((q,i)=>{
+let sel=document.querySelector(`input[name="q${i}"]:checked`);
+if(!sel){alert("Answer all questions");throw"";}
+if(Number(sel.value)===q.c){safe++;}else{unsafe++;}
+});
+let score=(safe/50)*100;
+let decision="DELAY", cls="delay", reason="Inconsistent safety reflexes.";
+
+if(unsafe>=6){decision="NO-GO";cls="nogo";reason="Multiple unsafe fail-fast triggers detected.";}
+else if(score>=85 && unsafe<=2){decision="GO";cls="go";reason="Predictable, stable SCFHS-safe behavior.";}
+
+document.getElementById("result").innerHTML=`
+<div class="result ${cls}">
+<h2>FINAL DECISION: ${decision}</h2>
+<p><b>Safety Score:</b> ${score.toFixed(1)}%</p>
+<p><b>Unsafe Triggers:</b> ${unsafe}</p>
+<p><b>Rationale:</b> ${reason}</p>
+</div>`;
+}
+</script>
+
+</body>
+</html>
